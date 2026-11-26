@@ -1,4 +1,5 @@
 
+import 'dotenv/config';
 import { Server } from './server.js';
 
 //Lanzamos el servidor.

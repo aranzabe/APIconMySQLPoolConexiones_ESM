@@ -52,12 +52,20 @@ this.pool.query(sql, values, (err, rows) => { ... });
 1. **Cierre del pool al terminar la app**
 
 ```jsx
-process.on('SIGINT', async () => {
-    await this.pool.end();
+process.on('SIGINT', () => {
+    this.pool.end((error) => {
+        if (error) {
+            console.error('Error al cerrar el pool:', error);
+            process.exit(1);
+        }
+        console.log('✅ Conexiones con la BD cerradas correctamente.');
+        process.exit(0);
+    });
 });
 ```
 
 - Esto cierra todas las conexiones abiertas del pool cuando el proceso termina (CTRL+C).
+- Se usa la forma con callback de `pool.end()`, compatible con la versión de `mysql2` instalada.
 - Evita conexiones "colgadas" en la base de datos.
 
 ---

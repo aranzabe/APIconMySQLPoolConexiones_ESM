@@ -1,8 +1,5 @@
 import mysql from 'mysql2';
-import dotenv from 'dotenv';
 import kleur from 'kleur';
-
-dotenv.config();
 
 class Conexion {
 
@@ -31,15 +28,15 @@ class Conexion {
         
 
         //Cierra el pool al recibir SIGINT
-        process.on('SIGINT', async () => {
-            try {
-                await this.pool.end(); // Libera todas las conexiones
+        process.on('SIGINT', () => {
+            this.pool.end((error) => {
+                if (error) {
+                    console.error(kleur.red().bold('Error al cerrar el pool:', error));
+                    process.exit(1);
+                }
                 console.log(kleur.cyan().bold('✅ Conexiones con la BD cerradas correctamente.'));
                 process.exit(0);
-            } catch (error) {
-                console.error(kleur.red().bold('Error al cerrar el pool:', error));
-                process.exit(1);
-            }
+            });
         });
     }
 
@@ -51,11 +48,11 @@ class Conexion {
             if ( err ) {
                 reject( err )
             } else {
-                // console.log('Llego aquí');
                 if (rows.length === 0) {
-                    reject(err);
+                    reject('NO_ROWS');
+                } else {
+                    resolve( rows )
                 }
-                resolve( rows )
             }
             })
         })
